@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Baby Menu" />
+  <title>Baby Menu Maker 🍼</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream:    #FFFDF5;
+      --mint:     #B8E8D0;
+      --mint-d:   #7DCCA8;
+      --vanilla:  #FFF3B0;
+      --vanilla-d:#F5D76E;
+      --peach:    #FFD4B8;
+      --peach-d:  #FFAB7B;
+      --sky:      #C3E0F7;
+      --sky-d:    #7BBFE8;
+      --lavender: #E0D4F7;
+      --lavender-d:#B89EE8;
+      --text:     #3D3530;
+      --text-soft:#7A6E68;
+      --shadow:   rgba(120,100,80,0.12);
+      --shadow-lg:rgba(120,100,80,0.20);
+      --radius-xl:28px;
+      --radius-lg:20px;
+      --radius-md:14px;
+      --radius-sm:10px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--mint-d); border-radius: 10px; }
+
+    /* ===== LAYOUT ===== */
+    .app-wrapper {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 16px 80px;
+    }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      text-align: center;
+      padding: 36px 0 24px;
+      position: relative;
+    }
+    .app-header .logo-emoji {
+      font-size: 52px;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .app-header h1 {
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .app-header h1 span { color: var(--mint-d); }
+    .app-header p {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: var(--text-soft);
+    }
+
+    /* ===== NAV TABS ===== */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: white;
+      padding: 6px;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 4px 16px var(--shadow);
+      margin-bottom: 28px;
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 10px 8px;
+      border: none;
+      border-radius: var(--radius-lg);
+      background: transparent;
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-tab .tab-icon { font-size: 1.3rem; }
+    .nav-tab:hover { background: var(--cream); color: var(--text); }
+    .nav-tab.active {
+      background: var(--mint);
+      color: var(--text);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+    .nav-tab:active { transform: scale(0.96); }
+
+    /* ===== SECTION PANELS ===== */
+    .section-panel { display: none; animation: fadeIn 0.35s ease; }
+    .section-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== CARD ===== */
+    .card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 4px 20px var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .badge {
+      background: var(--mint);
+      color: var(--text);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ===== INGREDIENT BUTTONS ===== */
+    .ingredient-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+    .ing-btn {
+      border: none;
+      border-radius: var(--radius-xl);
+      padding: 20px 12px 16px;
+      cursor: pointer;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .ing-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: rgba(255,255,255,0.4);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .ing-btn:hover::after { opacity: 1; }
+    .ing-btn:active { transform: scale(0.93) !important; box-shadow: 0 2px 8px var(--shadow) !important; }
+    .ing-btn .ing-icon {
+      font-size: 2.4rem;
+      line-height: 1;
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .ing-btn:hover .ing-icon { transform: scale(1.15) rotate(-5deg); }
+    .ing-btn.selected { transform: scale(1.04); }
+    .ing-btn.selected::before {
+      content: '✓';
+      position: absolute;
+      top: 8px; right: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: white;
+      background: rgba(0,0,0,0.2);
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .ing-btn-eggs    { background: var(--vanilla);  box-shadow: 0 6px 18px rgba(245,215,110,0.35); color: #6B5A00; }
+    .ing-btn-chicken { background: var(--peach);    box-shadow: 0 6px 18px rgba(255,171,123,0.35); color: #7A3500; }
+    .ing-btn-fish    { background: var(--sky);      box-shadow: 0 6px 18px rgba(123,191,232,0.35); color: #003D7A; }
+    .ing-btn-legumes { background: var(--mint);     box-shadow: 0 6px 18px rgba(125,204,168,0.35); color: #005A35; }
+    .ing-btn-veggies { background: var(--lavender); box-shadow: 0 6px 18px rgba(184,158,232,0.35); color: #3D0080; }
+
+    /* ===== RECIPE SELECTOR ===== */
+    .recipe-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .recipe-chip {
+      border: 2px solid transparent;
+      border-radius: 30px;
+      padding: 7px 16px;
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--cream);
+      color: var(--text-soft);
+    }
+    .recipe-chip:hover { border-color: var(--mint-d); color: var(--text); }
+    .recipe-chip.active {
+      background: var(--mint-d);
+      color: white;
+      border-color: var(--mint-d);
+    }
+    .recipe-chip:active { transform: scale(0.95); }
+
+    /* ===== RECIPE CARD ===== */
+    .recipe-display {
+      display: none;
+    }
+    .recipe-display.visible {
+      display: block;
+      animation: springIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes springIn {
+      0%   { opacity: 0; transform: scale(0.85) translateY(20px); }
+      60%  { opacity: 1; transform: scale(1.03) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .recipe-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 6px 28px var(--shadow-lg);
+      overflow: hidden;
+    }
+    .recipe-header {
+      padding: 22px 22px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .recipe-emoji-bg {
+      width: 64px; height: 64px;
+      border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .recipe-meta { flex: 1; }
+    .recipe-name {
+      font-size: clamp(1.1rem, 3.5vw, 1.35rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .recipe-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .recipe-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--cream);
+      color: var(--text-soft);
+    }
+    .recipe-tag.time { background: var(--vanilla); color: #6B5A00; }
+    .recipe-tag.blw  { background: var(--mint);    color: #005A35; }
+
+    .recipe-body { padding: 0 22px 22px; }
+
+    .recipe-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-soft);
+      margin: 16px 0 8px;
+    }
+    .ingredients-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ingredient-pill {
+      background: var(--cream);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      border: 1.5px solid rgba(0,0,0,0.05);
+    }
+
+    .steps-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      line-height: 1.5;
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: white;
+    }
+
+    .blw-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .blw-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 1px; }
+    .blw-content { flex: 1; }
+    .blw-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+    .blw-text { font-size: clamp(0.9rem, 2.5vw, 1rem); line-height: 1.5; }
+
+    /* ===== WEEKLY MENU ===== */
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .week-title { font-size: 1.1rem; font-weight: 800; }
+    .btn-reset {
+      border: none;
+      background: var(--peach);
+      color: #7A3500;
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover { background: var(--peach-d); }
+    .btn-reset:active { transform: scale(0.95); }
+
+    .day-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 4px 16px var(--shadow);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .day-card:hover { box-shadow: 0 6px 24px var(--shadow-lg); }
+    .day-header {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-emoji { font-size: 1.4rem; }
+    .day-name { font-size: 1rem; font-weight: 800; flex: 1; }
+    .day-progress {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: var(--cream);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .day-progress.done { background: var(--mint); color: #005A35; }
+    .day-chevron {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      transition: transform 0.3s ease;
+    }
+    .day-card.expanded .day-chevron { transform: rotate(180deg); }
+
+    .day-meals {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px solid rgba(0,0,0,0.04);
+    }
+    .day-card.expanded .day-meals { display: block; }
+
+    .meal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    .meal-row:last-child { border-bottom: none; }
+    .meal-check {
+      width: 24px; height: 24px;
+      border-radius: 8px;
+      border: 2px solid rgba(0,0,0,0.12);
+      background: white;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      margin-top: 2px;
+    }
+    .meal-check.checked {
+      background: var(--mint-d);
+      border-color: var(--mint-d);
+      transform: scale(1.1);
+    }
+    .meal-check.checked::after { content: '✓'; color: white; font-size: 0.75rem; font-weight: 800; }
+    .meal-info { flex: 1; }
+    .meal-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+    .meal-desc {
+      font-size: clamp(0.88rem, 2.5vw, 0.95rem);
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .meal-desc.done-text {
+      text-decoration: line-through;
+      color: var(--text-soft);
+    }
+
+    /* ===== TIPS SECTION ===== */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .tip-card {
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tip-icon { font-size: 1.8rem; }
+    .tip-title { font-size: 0.9rem; font-weight: 700; }
+    .tip-text { font-size: 0.85rem; line-height: 1.5; color: var(--text-soft); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-soft);
+    }
+    .empty-state .big-emoji { font-size: 3.5rem; display: block; margin-bottom: 12px; }
+    .empty-state p { font-size: 1rem; line-height: 1.5; }
+
+    /* ===== FOOTER ===== */
+    .app-footer {
+      text-align: center;
+      padding: 20px 0 10px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .ingredient-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-tab span.tab-label { display: none; }
+      .nav-tab .tab-icon { font-size: 1.5rem; }
+      .nav-tab { padding: 10px 6px; }
+    }
+    @media (min-width: 600px) {
+      .app-wrapper { padding: 0 24px 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <span class="logo-emoji">🍼</span>
+    <h1>Baby Menu <span>Maker</span></h1>
+    <p>Recetas mediterráneas para bebés de 1 año · Rápidas y seguras</p>
+  </header>
+
+  <!-- NAV TABS -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" onclick="showSection('recetas')" role="tab" aria-selected="true">
+      <span class="tab-icon">🍳</span>
+      <span class="tab-label">Recetas</span>
+    </button>
+    <button class="nav-tab" onclick="showSection('menu')" role="tab" aria-selected="false">
+      <span class="tab-icon">📅</span>
+      <span class="tab-label">Menú</span>
+    </button>
+    <button class="nav-tab" onclick="showSection('tips')" role="tab" aria-selected="false">
+      <span class="tab-icon">💡</span>
+      <span class="tab-label">Tips</span>
+    </button>
+  </nav>
+
+  <!-- ==================== SECCIÓN: RECETAS ==================== -->
+  <section id="section-recetas" class="section-panel active">
+
+    <div class="card">
+      <div class="card-title">
+        🥄 Elige el ingrediente principal
+        <span class="badge">Mediterráneo</span>
+      </div>
+      <div class="ingredient-grid">
+        <button class="ing-btn ing-btn-eggs"    onclick="selectIngredient('eggs',    this)" aria-label="Huevos">
+          <span class="ing-icon">🥚</span>Huevos
+        </button>
+        <button class="ing-btn ing-btn-chicken" onclick="selectIngredient('chicken', this)" aria-label="Pollo o Pavo">
+          <span class="ing-icon">🍗</span>Pollo / Pavo
+        </button>
+        <button class="ing-btn ing-btn-fish"    onclick="selectIngredient('fish',    this)" aria-label="Pescado Blanco">
+          <span class="ing-icon">🐟</span>Pescado Blanco
+        </button>
+        <button class="ing-btn ing-btn-legumes" onclick="selectIngredient('legumes', this)" aria-label="Legumbres">
+          <span class="ing-icon">🫘</span>Legumbres
+        </button>
+        <button class="ing-btn ing-btn-veggies" onclick="selectIngredient('veggies', this)" aria-label="Verduras y Pasta">
+          <span class="ing-icon">🥦</span>Verduras / Pasta
+        </button>
+      </div>
+    </div>
+
+    <!-- Recipe selector chips -->
+    <div id="recipe-selector-wrap" style="display:none;" class="card" style="padding-bottom:8px;">
+      <div class="card-title" id="recipe-selector-title">Elige una receta</div>
+      <div class="recipe-selector" id="recipe-chips"></div>
+    </div>
+
+    <!-- Recipe display -->
+    <div class="recipe-display" id="recipe-display">
+      <div class="recipe-card" id="recipe-card-inner"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="empty-state">
+      <span class="big-emoji">👆</span>
+      <p>Pulsa un ingrediente para ver<br>recetas mediterráneas rápidas</p>
+    </div>
+
+  </section>
+
+  <!-- ==================== SECCIÓN: MENÚ SEMANAL ==================== -->
+  <section id="section-menu" class="section-panel">
+
+    <div class="week-header">
+      <div class="week-title">📅 Menú de la semana</div>
+      <button class="btn-reset" onclick="resetMenu()">🔄 Reiniciar semana</button>
+    </div>
+
+    <div id="week-container"></div>
+
+  </section>
+
+  <!-- ==================== SECCIÓN: TIPS ==================== -->
+  <section id="section-tips" class="section-panel">
+
+    <div class="card">
+      <div class="card-title">🌿 Principios de la Dieta Mediterránea para bebés</div>
+      <p style="font-size:0.95rem; line-height:1.6; color:var(--text-soft);">
+        A partir del año, el bebé puede incorporarse progresivamente a la mesa familiar siguiendo el patrón mediterráneo: aceite de oliva virgen extra como grasa principal, abundantes frutas y verduras de temporada, legumbres 2-3 veces por semana, pescado blanco 2 veces por semana, carnes blancas magras y huevos. La sal y el azúcar añadido deben evitarse completamente durante el primer año y minimizarse después.
+      </p>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip-card" style="background:var(--vanilla);">
+        <div class="tip-icon">🫒</div>
+        <div class="tip-title">Aceite de Oliva Virgen Extra</div>
+        <div class="tip-text">Es la grasa más recomendada. Añade 1-2 cucharaditas en cada plato para aportar ácidos grasos esenciales y vitamina E.</div>
+      </div>
+      <div class="tip-card" style="background:var(--mint);">
+        <div class="tip-icon">🍋</div>
+        <div class="tip-title">Limón en lugar de sal</div>
+        <div class="tip-text">El zumo de limón realza el sabor de los alimentos sin añadir sodio. Los riñones del bebé aún son inmaduros.</div>
+      </div>
+      <div class="tip-card" style="background:var(--sky);">
+        <div class="tip-icon">🐟</div>
+        <div class="tip-title">Pescado 2 veces/semana</div>
+        <div class="tip-text">Preferir pescado blanco (merluza, lubina, bacalao fresco). Evitar pescado azul grande (atún, pez espada) por mercurio.</div>
+      </div>
+      <div class="tip-card" style="background:var(--peach);">
+        <div class="tip-icon">🫘</div>
+        <div class="tip-title">Legumbres: proteína vegetal</div>
+        <div class="tip-text">Lentejas rojas, garbanzos y guisantes son ideales. Aportan hierro, proteína y fibra. Combínalas con vitamina C para mejor absorción.</div>
+      </div>
+      <div class="tip-card" style="background:var(--lavender);">
+        <div class="tip-icon">✋</div>
+        <div class="tip-title">BLW: Tamaños seguros</div>
+        <div class="tip-text">Tiras del grosor de un dedo adulto. Evita piezas redondas enteras (uvas, arándanos, aceitunas). Siempre supervisa las comidas.</div>
+      </div>
+      <div class="tip-card" style="background:var(--vanilla);">
+        <div class="tip-icon">🌡️</div>
+        <div class="tip-title">Temperatura segura</div>
+        <div class="tip-text">Sirve los alimentos templados, nunca calientes. Prueba siempre la temperatura en la muñeca antes de ofrecer al bebé.</div>
+      </div>
+      <div class="tip-card" style="background:var(--mint);">
+        <div class="tip-icon">🥛</div>
+        <div class="tip-title">Lácteos a partir del año</div>
+        <div class="tip-text">Yogur natural sin azúcar y queso fresco son excelentes. La leche de vaca entera puede introducirse como bebida a partir de los 12 meses.</div>
+      </div>
+      <div class="tip-card" style="background:var(--peach);">
+        <div class="tip-icon">🍯</div>
+        <div class="tip-title">Alimentos a evitar</div>
+        <div class="tip-text">Miel (hasta 12 meses por botulismo), sal añadida, azúcar, frutos secos enteros, algas (alto yodo), bebidas azucaradas.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">⚠️ Aviso importante</div>
+      <p style="font-size:0.9rem; line-height:1.6; color:var(--text-soft);">
+        Esta aplicación es una guía orientativa basada en los principios de la dieta mediterránea y las recomendaciones generales de alimentación complementaria. <strong>No sustituye el consejo de tu pediatra o nutricionista infantil.</strong> Consulta siempre con un profesional de la salud ante cualquier duda sobre la alimentación de tu bebé, especialmente en casos de alergias o intolerancias.
+      </p>
+    </div>
+
+  </section>
+
+  <footer class="app-footer">
+    Hecho con 💚 para familias mediterráneas · Baby Menu Maker
+  </footer>
+
+</div><!-- /app-wrapper -->
+
+<script>
+// ============================================================
+//  DATA: RECIPES
+// ============================================================
+const RECIPES = {
+  eggs: {
+    label: 'Huevos',
+    emoji: '🥚',
+    color: '#FFF3B0',
+    stepColor: '#F5D76E',
+    blwBg: '#FFFBE0',
+    blwColor: '#6B5A00',
+    items: [
+      {
+        name: 'Tortilla de Calabacín al AOVE',
+        time: '8 min',
+        ingredients: ['1 huevo', '¼ calabacín rallado', '1 cda aceite de oliva virgen extra', 'Pizca de orégano'],
+        steps: [
+          'Ralla el calabacín y escúrrelo bien con un paño de cocina limpio.',
+          'Bate el huevo con el calabacín rallado y el orégano hasta integrar.',
+          'Calienta el aceite en sartén antiadherente a fuego medio y vierte la mezcla.',
+          'Cocina 2 min por cada lado hasta que esté dorada y cuajada.'
+        ],
+        blw: 'Corta en tiras largas del grosor de un dedo adulto para que el bebé pueda agarrarlas con el puño. Si se desmiga mucho, ofrece con cuchara.'
+      },
+      {
+        name: 'Huevo Revuelto con Tomate y Albahaca',
+        time: '5 min',
+        ingredients: ['1 huevo', '1 tomate cherry maduro', '1 cda aceite de oliva', 'Hoja de albahaca fresca'],
+        steps: [
+          'Aplasta el tomate cherry y saltéalo 1 minuto en aceite a fuego medio.',
+          'Añade el huevo batido y remueve suavemente con espátula a fuego bajo.',
+          'Retira antes de que quede muy seco — debe quedar cremoso.',
+          'Añade la albahaca picada fina por encima al servir.'
+        ],
+        blw: 'Sirve en cucharadas pequeñas directamente o untado sobre una tostada blanda cortada en tiras gruesas.'
+      },
+      {
+        name: 'Huevo Cocido con Crema de Aguacate',
+        time: '12 min',
+        ingredients: ['1 huevo', '½ aguacate maduro', 'Unas gotas de limón', '1 cda aceite de oliva virgen extra'],
+        steps: [
+          'Cuece el huevo 10 minutos en agua hirviendo. Enfría bajo agua fría y pela.',
+          'Aplasta el aguacate con el zumo de limón y el aceite hasta obtener una crema suave.',
+          'Sirve el huevo cortado junto a la crema de aguacate como dip.'
+        ],
+        blw: 'Corta el huevo en cuartos. El aguacate ofrécelo en bastones gruesos o como dip para mojar pan blandito.'
+      }
+    ]
+  },
+  chicken: {
+    label: 'Pollo / Pavo',
+    emoji: '🍗',
+    color: '#FFD4B8',
+    stepColor: '#FFAB7B',
+    blwBg: '#FFF0E8',
+    blwColor: '#7A3500',
+    items: [
+      {
+        name: 'Pollo al Limón con Hierbas Provenzales',
+        time: '12 min',
+        ingredients: ['60 g pechuga de pollo', 'Zumo de ½ limón', '1 cda aceite de oliva', 'Tomillo y romero secos'],
+        steps: [
+          'Aplana la pechuga entre dos hojas de film transparente con el rodillo.',
+          'Marina 5 minutos con el zumo de limón, aceite, tomillo y romero.',
+          'Cocina en sartén antiadherente 3-4 minutos por lado a fuego medio-alto.',
+          'Deja reposar 2 minutos antes de cortar para que los jugos se redistribuyan.'
+        ],
+        blw: 'Deshilacha la carne en tiras largas siguiendo la fibra muscular. Debe estar muy jugosa; si está seca, añade un chorrito de caldo sin sal.'
+      },
+      {
+        name: 'Albóndigas de Pavo con Tomate',
+        time: '15 min',
+        ingredients: ['60 g carne picada de pavo', '1 cda pan rallado', '½ huevo batido', '2 tomates cherry', '1 cda aceite de oliva'],
+        steps: [
+          'Mezcla el pavo picado con el pan rallado y el huevo hasta obtener una masa homogénea.',
+          'Forma bolitas del tamaño de una uva grande y dóralas en aceite 3 minutos.',
+          'Añade los tomates cherry aplastados, tapa y cocina 5 minutos más a fuego bajo.',
+          'Comprueba que estén bien cocinadas por dentro antes de servir.'
+        ],
+        blw: 'Sirve las albóndigas enteras si el bebé ya tiene buen agarre pinza. Alternativamente, córtalas por la mitad para ver el interior y verificar la cocción.'
+      },
+      {
+        name: 'Pavo Salteado con Pimiento y Cúrcuma',
+        time: '10 min',
+        ingredients: ['60 g pechuga de pavo', '¼ pimiento rojo', '1 cda aceite de oliva', 'Pizca de cúrcuma molida'],
+        steps: [
+          'Corta el pavo y el pimiento en tiras finas y uniformes.',
+          'Saltea el pimiento 2 minutos en aceite con la cúrcuma a fuego medio.',
+          'Añade el pavo y cocina 4-5 minutos más removiendo con frecuencia.',
+          'Comprueba que el pavo esté completamente cocinado (sin partes rosas).'
+        ],
+        blw: 'Sirve en tiras largas. La cúrcuma es antiinflamatoria y completamente segura para bebés, además de dar un bonito color dorado.'
+      }
+    ]
+  },
+  fish: {
+    label: 'Pescado Blanco',
+    emoji: '🐟',
+    color: '#C3E0F7',
+    stepColor: '#7BBFE8',
+    blwBg: '#EAF5FF',
+    blwColor: '#003D7A',
+    items: [
+      {
+        name: 'Merluza al Vapor con Perejil y AOVE',
+        time: '10 min',
+        ingredients: ['60 g merluza sin espinas', '1 cda aceite de oliva virgen extra', 'Perejil fresco', 'Unas gotas de limón'],
+        steps: [
+          'Coloca el filete de merluza en el cesto de vapor sobre agua hirviendo.',
+          'Tapa y cocina 6-8 minutos hasta que la carne se separe fácilmente con un tenedor.',
+          'Aliña con el aceite de oliva, unas gotas de limón y el perejil picado fino.'
+        ],
+        blw: '⚠️ Revisa minuciosamente con los dedos que no haya espinas antes de servir. Ofrece en láminas gruesas — la textura se deshace sola en la boca del bebé.'
+      },
+      {
+        name: 'Bacalao con Tomate y Aceitunas',
+        time: '10 min',
+        ingredients: ['60 g bacalao fresco (no en salazón)', '2 tomates cherry', '3 aceitunas negras sin hueso', '1 cda aceite de oliva'],
+        steps: [
+          'Saltea los tomates cherry aplastados en aceite durante 2 minutos.',
+          'Añade el bacalao y las aceitunas picadas muy finas.',
+          'Tapa y cocina 5 minutos a fuego bajo hasta que el bacalao esté opaco.',
+          'Desmiga ligeramente con un tenedor antes de servir.'
+        ],
+        blw: 'El bacalao se desmiga solo — sirve en trozos grandes para que el bebé los manipule. Usa siempre bacalao fresco, nunca en salazón (demasiado sodio).'
+      },
+      {
+        name: 'Lubina al Horno con Verduritas',
+        time: '15 min',
+        ingredients: ['60 g lubina sin espinas', '¼ zanahoria en rodajas finas', '¼ calabacín en rodajas', '1 cda aceite de oliva', 'Tomillo seco'],
+        steps: [
+          'Precalienta el horno a 180 °C con ventilador.',
+          'Coloca las verduras en una bandeja, pon la lubina encima y riega con aceite.',
+          'Espolvorea el tomillo y hornea 12-14 minutos.',
+          'Revisa que el pescado esté completamente cocinado antes de servir.'
+        ],
+        blw: 'Revisa espinas con los dedos. Sirve en trozos grandes. Las verduras al horno quedan blandas y perfectas para el agarre del bebé.'
+      }
+    ]
+  },
+  legumes: {
+    label: 'Legumbres',
+    emoji: '🫘',
+    color: '#B8E8D0',
+    stepColor: '#7DCCA8',
+    blwBg: '#E8F8F0',
+    blwColor: '#005A35',
+    items: [
+      {
+        name: 'Hummus Casero con Bastones de Verdura',
+        time: '8 min',
+        ingredients: ['3 cdas garbanzos cocidos', '1 cda tahini o aceite de oliva', 'Zumo de ½ limón', 'Pizca de comino', 'Zanahoria y pepino'],
+        steps: [
+          'Tritura los garbanzos con el tahini (o aceite), el limón y el comino hasta obtener una crema suave.',
+          'Si queda muy espeso, añade 1-2 cucharadas del agua de cocción de los garbanzos.',
+          'Cuece al vapor los bastones de zanahoria y pepino durante 5 minutos.',
+          'Sirve el hummus como dip junto a los bastones de verdura templados.'
+        ],
+        blw: 'Los bastones de verdura deben estar blandos al presionarlos (cocidos al vapor). El hummus como dip o untado generosamente en tostada integral.'
+      },
+      {
+        name: 'Lentejas Rojas con Zanahoria y Cúrcuma',
+        time: '12 min',
+        ingredients: ['3 cdas lentejas rojas', '½ zanahoria en dados', '½ cda aceite de oliva', 'Pizca de cúrcuma y comino'],
+        steps: [
+          'Cuece las lentejas rojas con la zanahoria en agua durante 10 minutos — se deshacen solas.',
+          'Escurre el exceso de agua y añade el aceite de oliva y las especias.',
+          'Aplasta ligeramente con un tenedor para obtener una textura cremosa pero con cuerpo.'
+        ],
+        blw: 'Sirve como puré espeso en cucharadas. Las lentejas rojas son las más digestivas y no necesitan pelarse — ideales para empezar con legumbres.'
+      },
+      {
+        name: 'Crema de Guisantes con Menta y AOVE',
+        time: '8 min',
+        ingredients: ['4 cdas guisantes congelados', 'Hoja de menta fresca', '1 cda aceite de oliva virgen extra', 'Unas gotas de limón'],
+        steps: [
+          'Cuece los guisantes congelados en agua hirviendo durante 5 minutos.',
+          'Tritura con la menta, el aceite y el limón hasta obtener una crema suave.',
+          'Ajusta la textura añadiendo agua de cocción hasta lograr la consistencia deseada.'
+        ],
+        blw: 'Sirve como puré cremoso. Si quieres BLW puro, aplasta cada guisante individualmente con el dedo antes de servir para eliminar el riesgo de atragantamiento.'
+      }
+    ]
+  },
+  veggies: {
+    label: 'Verduras / Pasta',
+    emoji: '🥦',
+    color: '#E0D4F7',
+    stepColor: '#B89EE8',
+    blwBg: '#F0ECFF',
+    blwColor: '#3D0080',
+    items: [
+      {
+        name: 'Pasta Integral con Brócoli y AOVE',
+        time: '12 min',
+        ingredients: ['30 g pasta integral (macarrones o fusilli)', '3 ramitos de brócoli', '1 cda aceite de oliva', 'Pizca de ajo en polvo'],
+        steps: [
+          'Cuece la pasta según el paquete añadiendo 1-2 minutos extra para que quede muy blanda.',
+          'En los últimos 3 minutos, añade los ramitos de brócoli al agua de cocción.',
+          'Escurre y aliña inmediatamente con el aceite de oliva y el ajo en polvo.'
+        ],
+        blw: 'Los macarrones y fusilli son perfectos para el agarre del bebé. El brócoli debe aplastarse fácilmente entre dos dedos. Evita espaguetis hasta los 18 meses.'
+      },
+      {
+        name: 'Puré de Calabaza con Canela y AOVE',
+        time: '12 min',
+        ingredients: ['100 g calabaza en dados', '1 cda aceite de oliva virgen extra', 'Pizca de canela molida', '1 cda yogur natural (opcional)'],
+        steps: [
+          'Cuece la calabaza en dados en agua hirviendo durante 8 minutos o al vapor 10 minutos.',
+          'Tritura con el aceite de oliva y la canela hasta obtener un puré muy suave.',
+          'Añade el yogur natural para una textura más cremosa (opcional pero delicioso).'
+        ],
+        blw: 'Sirve como puré o, si la calabaza está muy cocida, en bastones gruesos que el bebé pueda aplastar con las encías sin dientes.'
+      },
+      {
+        name: 'Salteado de Espinacas con Tomate y Piñones',
+        time: '6 min',
+        ingredients: ['1 puñado espinacas baby', '2 tomates cherry', '1 cda piñones', '1 cda aceite de oliva', 'Pizca de ajo en polvo'],
+        steps: [
+          'Saltea los tomates cherry aplastados en aceite durante 1 minuto a fuego medio.',
+          'Añade las espinacas y los piñones triturados. Cocina 2 minutos hasta que se marchiten.',
+          'Espolvorea el ajo en polvo, mezcla y sirve templado.'
+        ],
+        blw: 'Las espinacas cocidas son completamente seguras. Los piñones deben triturarse o aplastarse siempre (riesgo de atragantamiento si están enteros). Sirve con pan de pita blanda.'
+      }
+    ]
+  }
+};
+
+// ============================================================
+//  DATA: WEEKLY MENU
+// ============================================================
+const WEEKLY_MENU = [
+  {
+    day: 'Lunes', emoji: '🌱',
+    color: '#B8E8D0',
+    meals: [
+      { type: 'Desayuno',  desc: 'Plátano aplastado + yogur natural + tostada integral con AOVE' },
+      { type: 'Almuerzo',  desc: 'Merluza al vapor con perejil + puré de zanahoria + pan blandito' },
+      { type: 'Merienda',  desc: 'Pera cocida en dados + queso fresco suave' },
+      { type: 'Cena',      desc: 'Tortilla de calabacín + tomate cherry aplastado' }
+    ]
+  },
+  {
+    day: 'Martes', emoji: '🌼',
+    color: '#FFF3B0',
+    meals: [
+      { type: 'Desayuno',  desc: 'Fresas aplastadas + yogur natural + copos de avena cocidos' },
+      { type: 'Almuerzo',  desc: 'Lentejas rojas con zanahoria y cúrcuma + arroz muy blando' },
+      { type: 'Merienda',  desc: 'Mango maduro en dados + yogur natural' },
+      { type: 'Cena',      desc: 'Pollo al limón deshilachado + brócoli al vapor aplastado' }
+    ]
+  },
+  {
+    day: 'Miércoles', emoji: '🥑',
+    color: '#C3E0F7',
+    meals: [
+      { type: 'Desayuno',  desc: 'Aguacate aplastado + tostada integral + zumo de naranja natural' },
+      { type: 'Almuerzo',  desc: 'Pasta integral con brócoli y AOVE' },
+      { type: 'Merienda',  desc: 'Melocotón maduro en gajos blandos + queso fresco' },
+      { type: 'Cena',      desc: 'Huevo revuelto con tomate + puré de calabaza con canela' }
+    ]
+  },
+  {
+    day: 'Jueves', emoji: '🍗',
+    color: '#FFD4B8',
+    meals: [
+      { type: 'Desayuno',  desc: 'Plátano + yogur con canela + galleta de avena casera blanda' },
+      { type: 'Almuerzo',  desc: 'Albóndigas de pavo con salsa de tomate + arroz muy blando' },
+      { type: 'Merienda',  desc: 'Sandía en dados blandos + yogur natural' },
+      { type: 'Cena',      desc: 'Hummus casero con bastones de zanahoria + pan de pita blanda' }
+    ]
+  },
+  {
+    day: 'Viernes', emoji: '🐟',
+    color: '#C3E0F7',
+    meals: [
+      { type: 'Desayuno',  desc: 'Papilla de avena con pera + leche materna o de continuación' },
+      { type: 'Almuerzo',  desc: 'Bacalao con tomate y aceitunas + puré de patata con AOVE' },
+      { type: 'Merienda',  desc: 'Kiwi aplastado + yogur natural' },
+      { type: 'Cena',      desc: 'Crema de guisantes con menta + tostada integral' }
+    ]
+  },
+  {
+    day: 'Sábado', emoji: '🌞',
+    color: '#E0D4F7',
+    meals: [
+      { type: 'Desayuno',  desc: 'Tostada con aguacate + huevo cocido en cuartos' },
+      { type: 'Almuerzo',  desc: 'Pavo salteado con pimiento y cúrcuma + pasta blanda' },
+      { type: 'Merienda',  desc: 'Uvas sin piel cortadas en cuartos + queso fresco' },
+      { type: 'Cena',      desc: 'Puré de calabaza con canela + yogur natural' }
+    ]
+  },
+  {
+    day: 'Domingo', emoji: '🍓',
+    color: '#FFD4B8',
+    meals: [
+      { type: 'Desayuno',  desc: 'Crepe fina de avena con plátano aplastado' },
+      { type: 'Almuerzo',  desc: 'Lubina al horno con verduritas + arroz muy blando' },
+      { type: 'Merienda',  desc: 'Fresas aplastadas + yogur natural' },
+      { type: 'Cena',      desc: 'Salteado de espinacas con tomate + huevo cocido en cuartos' }
+    ]
+  }
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentIngredient = null;
+let currentRecipeIdx  = 0;
+let menuState = {};  // { "Lunes-0": true, ... }
+
+// ============================================================
+//  INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadMenuState();
+  renderWeeklyMenu();
+});
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function showSection(id) {
+  document.querySelectorAll('.section-panel').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  document.getElementById('section-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = { recetas: 0, menu: 1, tips: 2 };
+  tabs[map[id]].classList.add('active');
+  tabs[map[id]].setAttribute('aria-selected', 'true');
+}
+
+// ============================================================
+//  RECIPES
+// ============================================================
+function selectIngredient(key, btn) {
+  // Toggle deselect
+  if (currentIngredient === key) {
+    currentIngredient = null;
+    document.querySelectorAll('.ing-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('recipe-selector-wrap').style.display = 'none';
+    document.getElementById('recipe-display').classList.remove('visible');
+    document.getElementById('empty-state').style.display = '';
+    return;
+  }
+
+  currentIngredient = key;
+  currentRecipeIdx  = 0;
+
+  document.querySelectorAll('.ing-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  const data = RECIPES[key];
+  document.getElementById('empty-state').style.display = 'none';
+
+  // Build chips
+  const wrap  = document.getElementById('recipe-selector-wrap');
+  const chips = document.getElementById('recipe-chips');
+  const title = document.getElementById('recipe-selector-title');
+  title.innerHTML = `<span>${data.emoji}</span> Recetas con ${data.label} <span class="badge">3 opciones</span>`;
+  chips.innerHTML = '';
+  data.items.forEach((r, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'recipe-chip' + (i === 0 ? ' active' : '');
+    chip.textContent = r.name;
+    chip.onclick = () => selectRecipe(key, i, chip);
+    chips.appendChild(chip);
+  });
+  wrap.style.display = 'block';
+
+  renderRecipe(key, 0);
+}
+
+function selectRecipe(key, idx, chip) {
+  currentRecipeIdx = idx;
+  document.querySelectorAll('.recipe-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  renderRecipe(key, idx);
+}
+
+function renderRecipe(key, idx) {
+  const data   = RECIPES[key];
+  const recipe = data.items[idx];
+  const display = document.getElementById('recipe-display');
+  const inner   = document.getElementById('recipe-card-inner');
+
+  // Build ingredients pills
+  const pillsHTML = recipe.ingredients
+    .map(i => `<span class="ingredient-pill">${i}</span>`)
+    .join('');
+
+  // Build steps
+  const stepsHTML = recipe.steps
+    .map((s, i) => `
+      <li class="step-item">
+        <span class="step-num" style="background:${data.stepColor}; color:${key === 'fish' ? '#003D7A' : (key === 'veggies' ? '#3D0080' : (key === 'legumes' ? '#005A35' : (key === 'chicken' ? '#7A3500' : '#6B5A00')))}">${i + 1}</span>
+        <span>${s}</span>
+      </li>`)
+    .join('');
+
+  inner.innerHTML = `
+    <div class="recipe-header">
+      <div class="recipe-emoji-bg" style="background:${data.color};">
+        <span style="font-size:2rem;">${data.emoji}</span>
+      </div>
+      <div class="recipe-meta">
+        <div class="recipe-name">${recipe.name}</div>
+        <div class="recipe-tags">
+          <span class="recipe-tag time">⏱ ${recipe.time}</span>
+          <span class="recipe-tag blw">✋ BLW / Sólidos</span>
+          <span class="recipe-tag">🌿 Mediterráneo</span>
+        </div>
+      </div>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section-title">Ingredientes</div>
+      <div class="ingredients-list">${pillsHTML}</div>
+
+      <div class="recipe-section-title">Preparación paso a paso</div>
+      <ol class="steps-list">${stepsHTML}</ol>
+
+      <div class="blw-box" style="background:${data.blwBg};">
+        <span class="blw-icon">✋</span>
+        <div class="blw-content">
+          <div class="blw-title" style="color:${data.blwColor};">Corte Seguro · BLW</div>
+          <div class="blw-text">${recipe.blw}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Trigger spring animation
+  display.classList.remove('visible');
+  void display.offsetWidth; // reflow
+  display.classList.add('visible');
+
+  // Scroll to recipe
+  setTimeout(() => {
+    display.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 100);
+}
+
+// ============================================================
+//  WEEKLY MENU
+// ============================================================
+function loadMenuState() {
+  try {
+    const saved = localStorage.getItem('babyMenuState');
+    menuState = saved ? JSON.parse(saved) : {};
+  } catch(e) { menuState = {}; }
+}
+
+function saveMenuState() {
+  try {
+    localStorage.setItem('babyMenuState', JSON.stringify(menuState));
+  } catch(e) {}
+}
+
+function resetMenu() {
+  if (!confirm('¿Reiniciar el progreso de toda la semana?')) return;
+  menuState = {};
+  saveMenuState();
+  renderWeeklyMenu();
+}
+
+function toggleMeal(dayName, mealIdx) {
+  const key = `${dayName}-${mealIdx}`;
+  menuState[key] = !menuState[key];
+  saveMenuState();
+  updateDayCard(dayName);
+}
+
+function updateDayCard(dayName) {
+  const dayData = WEEKLY_MENU.find(d => d.day === dayName);
+  if (!dayData) return;
+
+  const total   = dayData.meals.length;
+  const done    = dayData.meals.filter((_, i) => menuState[`${dayName}-${i}`]).length;
+  const allDone = done === total;
+
+  // Update progress badge
+  const card = document.querySelector(`[data-day="${dayName}"]`);
+  if (!card) return;
+  const badge = card.querySelector('.day-progress');
+  badge.textContent = `${done}/${total}`;
+  badge.className = 'day-progress' + (allDone ? ' done' : '');
+
+  // Update checkboxes and text
+  dayData.meals.forEach((meal, i) => {
+    const key     = `${dayName}-${i}`;
+    const checked = menuState[key];
+    const chk     = card.querySelector(`[data-meal-check="${i}"]`);
+    const txt     = card.querySelector(`[data-meal-text="${i}"]`);
+    if (chk) chk.className = 'meal-check' + (checked ? ' checked' : '');
+    if (txt) txt.className = 'meal-desc'   + (checked ? ' done-text' : '');
+  });
+}
+
+function toggleDay(dayName) {
+  const card = document.querySelector(`[data-day="${dayName}"]`);
+  if (card) card.classList.toggle('expanded');
+}
+
+function renderWeeklyMenu() {
+  const container = document.getElementById('week-container');
+  container.innerHTML = '';
+
+  WEEKLY_MENU.forEach(dayData => {
+    const total = dayData.meals.length;
+    const done  = dayData.meals.filter((_, i) => menuState[`${dayData.day}-${i}`]).length;
+    const allDone = done === total;
+
+    const mealsHTML = dayData.meals.map((meal, i) => {
+      const key     = `${dayData.day}-${i}`;
+      const checked = menuState[key];
+      return `
+        <div class="meal-row">
+          <div class="meal-check ${checked ? 'checked' : ''}"
+               data-meal-check="${i}"
+               onclick="toggleMeal('${dayData.day}', ${i})"
+               role="checkbox"
+               aria-checked="${checked}"
+               aria-label="Marcar ${meal.type} del ${dayData.day}">
+          </div>
+          <div class="meal-info">
+            <div class="meal-type">${meal.type}</div>
+            <div class="meal-desc ${checked ? 'done-text' : ''}" data-meal-text="${i}">${meal.desc}</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.setAttribute('data-day', dayData.day);
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleDay('${dayData.day}')" style="border-left: 5px solid ${dayData.color};">
+        <span class="day-emoji">${dayData.emoji}</span>
+        <span class="day-name">${dayData.day}</span>
+        <span class="day-progress ${allDone ? 'done' : ''}">${done}/${total}</span>
+        <span class="day-chevron">▼</span>
+      </div>
+      <div class="day-meals">${mealsHTML}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Auto-expand today
+  const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const today = days[new Date().getDay()];
+  const todayCard = document.querySelector(`[data-day="${today}"]`);
+  if (todayCard) todayCard.classList.add('expanded');
+}
+</script>
+</body>
+</html>
